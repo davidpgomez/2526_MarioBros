@@ -1,3 +1,6 @@
+# Maven target dir
+target/
+
 # Compiled class file
 *.class
 
@@ -28,8 +31,17 @@ replay_pid*
 .classpath
 .project
 
+# VS Code config
+.vscode
+
 # Other files
 *.bak
 *output.txt
 
 .settings/org.eclipse.jdt.core.prefs
+=======
+
+# Output files for tests
+**/*_output.txt
+
+.DS_Store
