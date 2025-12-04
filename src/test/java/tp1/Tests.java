@@ -9,24 +9,22 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.Objects;
 
 import org.junit.jupiter.api.Test;
 
 public class Tests {
-  public static final String DIR = "src/test/resources/pr1/";
-  
-  public static final String FILE_PREFIXES[] = {
-      "00_0-helpPaint",
-      "00_1-commands",
-      "00_2-movements",
-      "01_3-winsNoColision",
-      "01_4-loseNoColision",
-      "01_5-colisions",
-      "01_6-randomPlay"
-  };
+  private Path DIR;
+  private String[] FILE_PREFIXES;
+  public Tests(String testResources) {
+    this.DIR = Path.of(this.getClass().getClassLoader().getResource(testResources).getPath());
+    this.FILE_PREFIXES = Arrays.stream(Objects.requireNonNull(this.DIR.toFile().listFiles()))
+        .filter( f -> f.getName().endsWith("_input.txt"))
+        .map(f -> f.toPath().getFileName().toString().replace("_input.txt", "")).sorted().toArray(String[]::new);
+  }
 
   private static boolean areSegmentsEquivalent(String segment1, String segment2) {
     // Ordena los caracteres de ambos segmentos y los compara
@@ -93,40 +91,38 @@ public class Tests {
     return result;
   }
 
-  private static boolean compareOutput(Path expectedPath, Path actualPath) throws FileNotFoundException, IOException {
-    boolean same = true;
+  private static void checkOutput(Path expectedPath, Path actualPath) throws FileNotFoundException, IOException {
     try (BufferedReader expected = new BufferedReader(new FileReader(expectedPath.toFile()));
-        BufferedReader actual = new BufferedReader(new FileReader(actualPath.toFile()))) {
+         BufferedReader actual = new BufferedReader(new FileReader(actualPath.toFile()))) {
 
       String expectedLine = expected.readLine();
       String actualLine = actual.readLine();
       int lineNumber = 1;
-      while (same && expectedLine != null && actualLine != null) {
-        same = expectedLine.equals(actualLine);
-        if (!same) {
-          if (!areLinesEquivalent(expectedLine, actualLine)) {
-            String lineMessage = "Line: %d%n".formatted(lineNumber);
-            String expectedMessage = "Expected: %s%n".formatted(expectedLine);
-            String actualMessage = "Actual  : %s%n".formatted(actualLine);
-            System.out.println(lineMessage + expectedMessage + actualMessage);
+      while (expectedLine != null && actualLine != null &&
+          (expectedLine.equals(actualLine)
+              || areLinesEquivalent(expectedLine, actualLine))) { // ORDER not important
 
-            fail(lineMessage + expectedMessage + actualMessage);
-          } else
-            same = true;
-        }
         expectedLine = expected.readLine();
         actualLine = actual.readLine();
         lineNumber++;
       }
 
-      same = same && expectedLine == null && actualLine == null;
+      if (expectedLine != null || actualLine != null) {
+        String lineMessage = "Line: %d%n".formatted(lineNumber);
+        String expectedMessage = "Expected: %s%n".formatted(
+            expectedLine == null ? "EOF" : expectedLine);
+        String actualMessage = "Actual  : %s%n".formatted(
+            actualLine == null ? "EOF" : actualLine);
+        System.out.println(lineMessage + expectedMessage + actualMessage);
+
+        fail(lineMessage + expectedMessage + actualMessage);
+      }
     }
-    return same;
   }
 
   public void parameterizedTest(Path input, Path expected, Path output, String[] args) {
 
-    if ( !output.getParent().toFile().exists()) {
+    if (!output.getParent().toFile().exists()) {
       fail("Output file cannot be created at " + output.toAbsolutePath());
     }
     try (PrintStream out = new PrintStream(output.toFile()); InputStream in = new FileInputStream(input.toFile())) {
@@ -142,59 +138,23 @@ public class Tests {
       System.setOut(oldOut);
       System.setIn(oldIn);
 
-      if (!compareOutput(expected, output)) {
-        fail();
-      }
+      checkOutput(expected, output);
 
     } catch (FileNotFoundException e) {
       e.printStackTrace();
-      fail();
+      fail("File not found: " + e.getMessage());
     } catch (IOException e1) {
       e1.printStackTrace();
-      fail();
+      fail("IOException: " + e1.getMessage());
     }
   }
 
-  private void testN(int n) {
+  protected void testN(int n) {
     String mapa = FILE_PREFIXES[n].substring(0, 2);
-    parameterizedTest(Paths.get(DIR + FILE_PREFIXES[n] + "_input.txt"),
-        Paths.get(DIR + FILE_PREFIXES[n] + "_expected.txt"),
-        Paths.get(DIR + FILE_PREFIXES[n] + "_output.txt"),
-        new String[] { mapa, "NO_COLORS" });
-  }
-
-  @Test
-  public void test00() {
-    testN(0);
-  }
-
-  @Test
-  public void test01() {
-    testN(1);
-  }
-
-  @Test
-  public void test02() {
-    testN(2);
-  }
-
-  @Test
-  public void test03() {
-    testN(3);
-  }
-
-  @Test
-  public void test04() {
-    testN(4);
-  }
-
-  @Test
-  public void test05() {
-    testN(5);
-  }
-
-  @Test
-  public void test06() {
-    testN(6);
+    parameterizedTest(Paths.get(DIR.toString(), FILE_PREFIXES[n] + "_input.txt"),
+        Paths.get(DIR.toString(), FILE_PREFIXES[n] + "_expected.txt"),
+        Paths.get(DIR.toString(), FILE_PREFIXES[n] + "_output.txt"),
+        new String[]{mapa, "NO_COLORS"});
   }
 }
+

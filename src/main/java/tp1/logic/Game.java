@@ -23,11 +23,6 @@ public class Game {
 	public boolean playerWins() {
 		// TODO Auto-generated method stub
 		return false;
-	}
-
-	public boolean playerLoses() {
-		// TODO Auto-generated method stub
-		return false;
 	}  
 
 	public int remainingTime() {
