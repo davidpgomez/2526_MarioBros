@@ -1,4 +1,6 @@
-<project>
+<project xmlns="http://maven.apache.org/POM/4.0.0" 
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>es.ucm.fdi.tp</groupId>  <!-- tu organización; ej.: es.ucm.fdi.tp -->
     <artifactId>p1</artifactId>  <!-- nombre del proyecto -->
@@ -7,7 +9,19 @@
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    </properties>  
+    </properties>
+    <organization>
+        <name>FDI - UCM</name>
+        <url>https://informatica.ucm.es/</url>
+    </organization>
+    <repositories>
+        <!-- configure local .m2 as local offline repository -->
+        <repository>
+            <id>local-m2</id>
+            <name>Local .m2 folder within user home</name>
+            <url>file://${user.home}/.m2/repository</url>
+        </repository>
+    </repositories>
     <dependencies>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
